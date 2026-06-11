@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Hello Kitty Universe</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ff69b4">
+
+</head>
+
+<body>
+
+    <!-- Fundo animado -->
+    <div class="background">
+        <div class="cloud cloud1"></div>
+        <div class="cloud cloud2"></div>
+        <div class="cloud cloud3"></div>
+    </div>
+
+    <!-- Tela Inicial -->
+    <section id="home" class="screen active">
+
+        <div class="hero-box">
+
+            <h1>Hello Kitty Universe</h1>
+
+            <p>
+                Explore o universo mágico dos personagens da Sanrio
+            </p>
+
+            <button id="exploreBtn" class="main-button">
+                Explorar Personagens
+            </button>
+
+        </div>
+
+    </section>
+
+    <!-- Tela de Personagens -->
+    <section id="charactersScreen" class="screen">
+
+        <div class="characters-container">
+
+            <h2>Personagens</h2>
+
+            <div class="character-grid">
+
+                <!-- Hello Kitty -->
+                <div class="character-card" onclick="showCharacter.call(this,'kitty')">
+                    <img src="img/Hellokitty.jpg" alt="Hello Kitty">
+                    <span>Hello Kitty</span>
+                </div>
+
+                <!-- Kuromi -->
+                <div class="character-card" onclick="showCharacter.call(this,'kuromi')">
+                    <img src="img/kuromi2.png" alt="Kuromi">
+                    <span>Kuromi</span>
+                </div>
+
+                <!-- My Melody -->
+                <div class="character-card" onclick="showCharacter.call(this,'melody')">
+                    <img src="img/mymelody3.png" alt="My Melody">
+                    <span>My Melody</span>
+                </div>
+
+                <!-- Cinnamoroll -->
+                <div class="character-card" onclick="showCharacter.call(this,'cinnamoroll')">
+                    <img src="img/cinamonroll.png" alt="Cinnamoroll">
+                    <span>Cinnamoroll</span>
+                </div>
+
+                <!-- Pompompurin -->
+                <div class="character-card" onclick="showCharacter.call(this,'purin')">
+                    <img src="img/pomporurin.png" alt="Pompompurin">
+                    <span>Pompompurin</span>
+                </div>
+
+                <!-- Keroppi -->
+                <div class="character-card" onclick="showCharacter.call(this,'keroppi')">
+                    <img src="img/keropi.png" alt="Keroppi">
+                    <span>Keroppi</span>
+                </div>
+
+                <!-- Badtz-Maru -->
+                <div class="character-card" onclick="showCharacter.call(this,'badtzmaru')">
+                    <img src="img/badtzmaru.png" alt="Badtz-Maru">
+                    <span>Badtz-Maru</span>
+                </div>
+
+                <!-- Desenhos & Vídeos -->
+                <div class="character-card" onclick="goToVideos()">
+                    <img src="img/turmahellokitty.png" alt="Desenhos e Vídeos">
+                    <span>Desenhos & Vídeos</span>
+                </div>
+
+                <!-- Hello Kitty Flappy -->
+<div class="character-card" onclick="window.location.href='flappy.html'">
+    <img src="img/playnow.jpg" alt="Flippy kitty">
+    <span>Hello Kitty Flappy</span>
+</div>
+
+                
+                
+
+            </div>
+
+            <button class="back-button" onclick="goHome()">
+                Voltar ao Início
+            </button>
+
+        </div>
+
+    </section>
+
+    <!-- Tela Quiz -->
+    <section id="quizScreen" class="screen">
+
+        <div class="characters-container">
+
+            <h2>Quiz Hello Kitty</h2>
+
+            <div id="quizContainer">
+
+                <h3 id="question">
+                    Clique em uma resposta para começar
+                </h3>
+
+                <div id="answers"></div>
+
+                <p id="score"></p>
+
+            </div>
+
+            <button class="back-button" onclick="backToCharacters()">
+                Voltar aos Personagens
+            </button>
+
+        </div>
+
+    </section>
+
+    <!-- Modal do Personagem -->
+    <div id="characterModal" class="modal">
+
+        <div class="modal-content">
+
+            <button class="close-button" onclick="closeModal()">
+                ×
+            </button>
+
+            <img id="characterImage" class="modal-image" alt="">
+
+            <h2 id="characterName"></h2>
+
+            <div id="characterInfo"></div>
+
+        </div>
+
+    </div>
+
+    <script src="script.js"></script>
+<script>
+
+const quizQuestions = [
+{
+    question: "Qual é o nome da Hello Kitty?",
+    answers: ["Kitty White", "Hello Pink", "Sanrio Kitty"],
+    correct: 0
+},
+{
+    question: "Quem voa com as orelhas?",
+    answers: ["Keroppi", "Cinnamoroll", "Kuromi"],
+    correct: 1
+},
+{
+    question: "Quem é travessa e usa roxo?",
+    answers: ["My Melody", "Kuromi", "Pompompurin"],
+    correct: 1
+},
+{
+    question: "Qual personagem é um sapinho?",
+    answers: ["Keroppi", "Badtz-Maru", "Purin"],
+    correct: 0
+},
+{
+    question: "Qual é a comida favorita da Hello Kitty?",
+    answers: ["Pizza", "Torta de maçã", "Sorvete"],
+    correct: 1
+}
+];
+
+let current = 0;
+let score = 0;
+
+function showQuestion(){
+
+    const q = quizQuestions[current];
+
+    document.getElementById("question").textContent = q.question;
+
+    const answersDiv = document.getElementById("answers");
+    answersDiv.innerHTML = "";
+
+    q.answers.forEach((a, i) => {
+
+        const btn = document.createElement("button");
+        btn.textContent = a;
+
+        btn.onclick = () => {
+
+            if(i === q.correct){
+                score += 5;
+                alert("Correto! +5 pontos 🎉");
+            } else {
+                alert("Errado!");
+            }
+
+            document.getElementById("score").textContent =
+                "Pontuação: " + score;
+
+            current++;
+
+            if(current < quizQuestions.length){
+                showQuestion();
+            } else {
+                document.getElementById("quizContainer").innerHTML = `
+                    <h2>Fim do Quiz</h2>
+                    <p>Você fez ${score} pontos!</p>
+                    <button onclick="location.reload()">Jogar novamente</button>
+                `;
+            }
+
+        };
+
+        answersDiv.appendChild(btn);
+
+    });
+
+}
+
+showQuestion();
+
+</script>
+<script>
+    if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js");
+}
+</script>
+</body>
+
+</html>

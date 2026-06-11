@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Desenhos e Vídeos</title>
+
+<link rel="stylesheet" href="style.css">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;500;600&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<!-- entrada -->
+<div class="video-entrance"></div>
+
+<div class="videos-page">
+
+    <div class="videos-header">
+        <h1>Desenhos e Vídeos</h1>
+        <p>Selecione um personagem para assistir</p>
+    </div>
+
+    <!-- VÍDEOS -->
+    <div class="videos-grid">
+
+        <div class="video-card">
+            <h2>Desenho</h2>
+            <iframe src="videohellokitty.mp4"></iframe>
+        </div>
+
+        <div class="video-card">
+            <h2>História do criador</h2>
+            <iframe src="https://aventurasnahistoria.com.br/noticias/reportagem/shintaro-tsuji-o-homem-por-tras-da-criacao-da-hello-kitty.phtml"></iframe>
+        </div>
+
+        <div class="video-card">
+            <h2>Curiosidades</h2>
+            <iframe src="https://www.cnnbrasil.com.br/entretenimento/10-curiosidades-sobre-a-hello-kitty-que-completa-50-anos-em-2024/"></iframe>
+        </div>
+
+    </div>
+
+    <!-- QUIZ -->
+    <section class="quiz-section">
+
+        <h2>Quiz Hello Kitty</h2>
+
+        <div id="quizContainer">
+
+            <h2 id="question">Clique para começar</h2>
+
+            <div id="answers"></div>
+
+            <p id="score"></p>
+
+        </div>
+
+    </section>
+
+    <!-- BOTÃO VOLTAR -->
+    <button class="back-btn" onclick="window.location.href='index.html'">
+        Voltar
+    </button>
+
+</div>
+
+<!-- SCRIPT DO QUIZ -->
+<script>
+
+const quizQuestions = [
+{
+    question: "Qual é o nome da Hello Kitty?",
+    answers: ["Kitty White", "Hello Pink", "Sanrio Kitty"],
+    correct: 0
+},
+{
+    question: "Quem voa com as orelhas?",
+    answers: ["Keroppi", "Cinnamoroll", "Kuromi"],
+    correct: 1
+},
+{
+    question: "Quem é travessa e usa roxo?",
+    answers: ["My Melody", "Kuromi", "Pompompurin"],
+    correct: 1
+},
+{
+    question: "Qual personagem é um sapinho?",
+    answers: ["Keroppi", "Badtz-Maru", "Purin"],
+    correct: 0
+},
+{
+    question: "Qual é a comida favorita da Hello Kitty?",
+    answers: ["Pizza", "Torta de maçã", "Sorvete"],
+    correct: 1
+}
+];
+
+let current = 0;
+let score = 0;
+
+function showQuestion(){
+
+    const q = quizQuestions[current];
+
+    document.getElementById("question").textContent = q.question;
+
+    const answersDiv = document.getElementById("answers");
+    answersDiv.innerHTML = "";
+
+    q.answers.forEach((a, i) => {
+
+        const btn = document.createElement("button");
+        btn.textContent = a;
+
+        btn.onclick = () => {
+
+            if(i === q.correct){
+                score++;
+                alert("Correto!");
+            } else {
+                alert("Errado!");
+            }
+
+            current++;
+
+            if(current < quizQuestions.length){
+                showQuestion();
+            } else {
+                document.getElementById("quizContainer").innerHTML = `
+                    <h2>Fim do Quiz</h2>
+                    <p>Você acertou ${score} de ${quizQuestions.length}</p>
+                    <button onclick="location.reload()">Jogar novamente</button>
+                `;
+            }
+
+        };
+
+        answersDiv.appendChild(btn);
+
+    });
+
+}
+
+showQuestion();
+
+</script>
+
+</body>
+</html>

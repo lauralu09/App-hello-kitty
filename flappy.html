@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Hello Kitty Flappy</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    min-height:100vh;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+
+    background:linear-gradient(
+        180deg,
+        #fff8fc 0%,
+        #ffe4ef 100%
+    );
+
+    font-family:'Fredoka',sans-serif;
+}
+
+h1{
+    color:#ff6ba7;
+
+    margin-bottom:20px;
+
+    text-shadow:
+    0 0 15px rgba(255,255,255,.8);
+}
+
+canvas{
+    background:#ffffff;
+
+    border:6px solid #ffb6d4;
+
+    border-radius:25px;
+
+    box-shadow:
+    0 15px 35px rgba(255,150,200,.3);
+}
+
+button{
+    margin-top:20px;
+
+    padding:14px 30px;
+
+    border:none;
+
+    border-radius:40px;
+
+    background:#ff9fc7;
+
+    color:white;
+
+    font-size:16px;
+
+    font-weight:bold;
+
+    cursor:pointer;
+
+    transition:.3s;
+}
+
+button:hover{
+
+    transform:scale(1.05);
+
+    background:#ff89ba;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>Hello Kitty Flappy</h1>
+
+<canvas id="game" width="600" height="800"></canvas>
+
+<button onclick="window.location.href='index.html'">
+
+Voltar ao site
+
+</button>
+
+<script>
+
+const canvas = document.getElementById("game");
+
+const ctx = canvas.getContext("2d");
+
+/* IMAGEM DA HELLO KITTY */
+
+const kittySprite = new Image();
+
+/*
+Salve a imagem da Hello Kitty sem fundo em:
+
+img/hello-kitty.png
+*/
+
+kittySprite.src = "img/hellokitty89.png";
+
+/* CONFIGURAÇÕES */
+
+const kitty = {
+
+    x:120,
+
+    y:350,
+
+    width:60,
+
+    height:60,
+
+    velocity:0
+
+};
+
+let gravity = 0.45;
+
+let jump = -9;
+
+let score = 0;
+
+let gameOver = false;
+
+let gameStarted = false;
+
+let pipes = [];
+/* FIM DE JOGO */
+
+function endGame(){
+
+    gameOver = true;
+
+}
+
+/* CRIAR CANOS */
+
+function createPipe(){
+
+    const gap = 220;
+
+    const topHeight =
+
+    Math.random() * 180 + 150;
+
+    pipes.push({
+
+        x: canvas.width,
+
+        top: topHeight,
+
+        bottom: topHeight + gap,
+
+        width: 90,
+
+        passed: false
+
+    });
+
+}
+
+/* CONTROLES */
+
+function flap(){
+
+    if(gameOver){
+
+        /* REINICIAR */
+
+        kitty.y = 350;
+
+        kitty.velocity = 0;
+
+        score = 0;
+
+        pipes = [];
+
+        gameOver = false;
+
+        gameStarted = false;
+
+        return;
+
+    }
+
+    if(!gameStarted){
+
+        gameStarted = true;
+
+    }
+
+    kitty.velocity = jump;
+
+}
+
+/* TECLADO */
+
+document.addEventListener("keydown", e => {
+
+    if(e.code === "Space"){
+
+        e.preventDefault();
+
+        flap();
+
+    }
+
+});
+
+/* CLIQUE */
+
+canvas.addEventListener("click", flap);
+
+/* GERAR CANOS */
+
+setInterval(() => {
+
+    if(gameStarted && !gameOver){
+
+        createPipe();
+
+    }
+
+}, 1800);
+/* ATUALIZAÇÃO */
+
+function update(){
+
+    if(!gameStarted || gameOver){
+
+        return;
+
+    }
+
+    /* GRAVIDADE */
+
+    kitty.velocity += gravity;
+
+    kitty.y += kitty.velocity;
+
+    /* TETO */
+
+    if(kitty.y < 0){
+
+        kitty.y = 0;
+
+        kitty.velocity = 0;
+
+    }
+
+    /* CHÃO */
+
+    if(
+
+        kitty.y + kitty.height >=
+
+        canvas.height
+
+    ){
+
+        endGame();
+
+    }
+
+    pipes.forEach(pipe => {
+
+        /* MOVIMENTO DOS CANOS */
+
+        pipe.x -= 3;
+
+        /* COLISÃO */
+
+        if(
+
+            kitty.x < pipe.x + pipe.width &&
+
+            kitty.x + kitty.width > pipe.x &&
+
+            (
+
+                kitty.y < pipe.top ||
+
+                kitty.y + kitty.height >
+
+                pipe.bottom
+
+            )
+
+        ){
+
+            endGame();
+
+        }
+
+        /* PONTUAÇÃO */
+
+        if(
+
+            !pipe.passed &&
+
+            pipe.x + pipe.width < kitty.x
+
+        ){
+
+            pipe.passed = true;
+
+            score++;
+
+        }
+
+    });
+
+    /* REMOVER CANOS FORA DA TELA */
+
+    pipes = pipes.filter(pipe =>
+
+        pipe.x > -pipe.width
+
+    );
+
+}
+/* DESENHO */
+
+function draw(){
+
+    /* FUNDO */
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = "#fff9fc";
+
+    ctx.fillRect(
+
+        0,
+
+        0,
+
+        canvas.width,
+
+        canvas.height
+
+    );
+
+    /* CANOS */
+
+    pipes.forEach(pipe => {
+
+        /* CANO SUPERIOR */
+
+        ctx.fillStyle = "#ff87ba";
+
+        ctx.fillRect(
+
+            pipe.x,
+
+            0,
+
+            pipe.width,
+
+            pipe.top
+
+        );
+
+        /* BORDA */
+
+        ctx.fillStyle = "#ff5da0";
+
+        ctx.fillRect(
+
+            pipe.x - 5,
+
+            pipe.top - 25,
+
+            pipe.width + 10,
+
+            25
+
+        );
+
+        /* CANO INFERIOR */
+
+        ctx.fillStyle = "#ff87ba";
+
+        ctx.fillRect(
+
+            pipe.x,
+
+            pipe.bottom,
+
+            pipe.width,
+
+            canvas.height - pipe.bottom
+
+        );
+
+        /* BORDA */
+
+        ctx.fillStyle = "#ff5da0";
+
+        ctx.fillRect(
+
+            pipe.x - 5,
+
+            pipe.bottom,
+
+            pipe.width + 10,
+
+            25
+
+        );
+
+    });
+
+    /* HELLO KITTY */
+
+    if(
+
+        kittySprite.complete &&
+
+        kittySprite.naturalWidth > 0
+
+    ){
+
+        ctx.drawImage(
+
+            kittySprite,
+
+            kitty.x,
+
+            kitty.y,
+
+            kitty.width,
+
+            kitty.height
+
+        );
+
+    }
+
+    /* PONTUAÇÃO */
+
+    ctx.fillStyle = "#ff5da0";
+
+    ctx.font = "bold 40px Arial";
+
+    ctx.fillText(
+
+        score,
+
+        30,
+
+        55
+
+    );
+
+    /* TELA INICIAL */
+
+    if(!gameStarted){
+
+        ctx.fillStyle = "#ff5da0";
+
+        ctx.font = "bold 28px Arial";
+
+        ctx.fillText(
+
+            "Clique ou pressione Espaço",
+
+            85,
+
+            canvas.height / 2
+
+        );
+
+        ctx.font = "20px Arial";
+
+        ctx.fillText(
+
+            "para começar",
+
+            220,
+
+            canvas.height / 2 + 40
+
+        );
+
+    }
+
+    /* GAME OVER */
+
+    if(gameOver){
+
+        ctx.fillStyle = "#ff5da0";
+
+        ctx.font = "bold 50px Arial";
+
+        ctx.fillText(
+
+            "Game Over",
+
+            150,
+
+            canvas.height / 2 - 30
+
+        );
+
+        ctx.font = "24px Arial";
+
+        ctx.fillText(
+
+            "Clique ou aperte Espaço",
+
+            135,
+
+            canvas.height / 2 + 20
+
+        );
+
+        ctx.fillText(
+
+            "para jogar novamente",
+
+            155,
+
+            canvas.height / 2 + 55
+
+        );
+
+    }
+
+}
+
+/* LOOP PRINCIPAL */
+
+function gameLoop(){
+
+    update();
+
+    draw();
+
+    requestAnimationFrame(
+
+        gameLoop
+
+    );
+
+}
+
+gameLoop();
+
+</script>
+
+</body>
+
+</html>
